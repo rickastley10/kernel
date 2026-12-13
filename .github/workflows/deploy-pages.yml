@@ -31,7 +31,7 @@ jobs:
 
       - name: Build web frontend
         env:
-          # Required: set a custom Wisp proxy URL, as the official one blocks third-party origins
+          NITRO_PRESET: static
           KW_WISP: wss://your-wisp-proxy.example/
         run: pnpm --filter ./web build
 
@@ -41,7 +41,7 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: web/dist
+          path: web/.output/public
 
       - name: Deploy to GitHub Pages
         id: deployment
