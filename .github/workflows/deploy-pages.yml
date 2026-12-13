@@ -32,23 +32,8 @@ jobs:
       - name: Build web frontend
         env:
           NITRO_PRESET: static
-          NITRO_APP_BASE_URL: /${{ github.event.repository.name }}/
           KW_WISP: wss://your-wisp-proxy.example/
-        run: pnpm --filter ./web build -- --base=/${{ github.event.repository.name }}/
-
-      - name: Download kernel and distro release assets
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          TAG=$(grep -oE 'v[0-9]+\.[0-9]+\.[0-9]+-[0-9]+-[a-f0-9]+' -r web/.output/public | head -n 1)
-          echo "Detected release tag: $TAG"
-          mkdir -p "web/.output/public/mirror/github/pithings/unkernel/releases/download/$TAG"
-          gh release download "$TAG" --repo pithings/unkernel --dir "web/.output/public/mirror/github/pithings/unkernel/releases/download/$TAG"
-
-      - name: Rewrite mirror URL to local GitHub Pages path
-        run: |
-          REPO_NAME="${{ github.event.repository.name }}"
-          find web/.output/public -type f \( -name "*.js" -o -name "*.mjs" -o -name "*.html" \) -exec sed -i "s|https://unkernel.dev|/${REPO_NAME}/mirror|g" {} +
+        run: pnpm --filter ./web build
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
