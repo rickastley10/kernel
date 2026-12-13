@@ -32,8 +32,15 @@ jobs:
       - name: Build web frontend
         env:
           NITRO_PRESET: static
+          NITRO_APP_BASE_URL: /${{ github.event.repository.name }}/
           KW_WISP: wss://your-wisp-proxy.example/
-        run: pnpm --filter ./web build
+        run: pnpm --filter ./web build -- --base=/${{ github.event.repository.name }}/
+
+      - name: Copy pre-built wasm files
+        run: |
+          npm pack unkernel --pack-destination /tmp
+          tar -xzf /tmp/unkernel-*.tgz -C /tmp
+          cp /tmp/package/*.wasm /tmp/package/*.mjs web/.output/public/ 2>/dev/null || true
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
