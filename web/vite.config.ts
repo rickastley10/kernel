@@ -156,6 +156,7 @@ function wlandPkgPlugin(dir: string): Plugin {
 }
 
 export default defineConfig({
+	base: "/kernel/",
 	// Every interface, so a phone on the LAN can open http://<this-machine>:8080/.
 	server: {
 		host: true,
