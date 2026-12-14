@@ -13,9 +13,15 @@ permissions:
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
+
+    env:
+      KW_KERNEL_RELEASE: v0.3.0-261211-8c60aa6
+      KW_MIRROR: https://rickastley10.github.io/kernel/releases
+
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+
     steps:
       - uses: actions/checkout@v4
 
@@ -34,6 +40,35 @@ jobs:
           NITRO_PRESET: static
           KW_WISP: wss://your-wisp-proxy.example/
         run: pnpm --filter ./web build
+
+      - name: Download kernel and distro files
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          TAG="$KW_KERNEL_RELEASE"
+          URL="https://github.com/pithings/unkernel/releases/download/$TAG"
+          DIR="web/.output/public/releases/$TAG"
+
+          mkdir -p "$DIR"
+
+          curl -fL --retry 3 "$URL/page.json" -o "$DIR/page.json"
+
+          jq -r '[
+            (.kernel, .kernelSmp, .vk |
+              select(. != null) |
+              (.gz.file // .file)),
+            (.gl[]? | .file),
+            (.distros[] | .file)
+          ] | unique[]' "$DIR/page.json" > "$DIR/files.txt"
+
+          while IFS= read -r FILE; do
+            echo "Downloading $FILE"
+            curl -fL --retry 3 "$URL/$FILE" -o "$DIR/$FILE"
+          done < "$DIR/files.txt"
+
+          rm "$DIR/files.txt"
+          ls -lh "$DIR"
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
